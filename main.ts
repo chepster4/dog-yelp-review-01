@@ -19,10 +19,16 @@ const OUT_DIR = "/output";
 const OUT_FILE = join(OUT_DIR, "entry.txt");
 
 function main(): void {
-  // Gate: 1–199 UTF-8 characters, not only whitespace.
+  // Gate: 1–199 UTF-8 characters AND 1–199 bytes. The character gate alone
+  // is not enough: the tie-break is counted in bytes, and a multi-byte
+  // character could pass the char gate while blowing the byte budget.
   const charCount = [...LINE].length;
+  const byteCount = Buffer.byteLength(LINE, "utf8");
   if (charCount < 1 || charCount > 199 || LINE.trim().length === 0) {
     throw new Error(`entry line must be 1-199 characters, got ${charCount}`);
+  }
+  if (byteCount < 1 || byteCount > 199) {
+    throw new Error(`entry line must be 1-199 bytes, got ${byteCount}`);
   }
 
   // mkdir is recursive and a no-op when /output already exists. Do NOT chmod
